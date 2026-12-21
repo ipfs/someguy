@@ -99,7 +99,7 @@ func newHTTPBlockRouter(endpoint string, p peer.ID, client *http.Client) (httpBl
 		return httpBlockRouter{}, fmt.Errorf("failed to parse endpoint %s: %w", endpoint, err)
 	}
 	return httpBlockRouter{
-		endpoint:   endpoint,
+		endpoint:   strings.TrimSuffix(endpoint, "/"),
 		endpointMa: ma,
 		peerID:     p,
 		httpClient: client,
@@ -137,6 +137,9 @@ func (h httpBlockRouter) FindProviders(ctx context.Context, c cid.Cid, limit int
 	}
 
 	resp, err := httpClient.Do(req)
+	if err == nil {
+		defer resp.Body.Close()
+	}
 	if err == nil && resp.StatusCode == http.StatusOK {
 		return iter.ToResultIter(iter.FromSlice([]types.Record{
 			&types.PeerRecord{
