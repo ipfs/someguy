@@ -78,6 +78,20 @@ func TestHTTPBlockRouter(t *testing.T) {
 			require.Len(t, results, 0)
 		})
 
+		t.Run("accepts endpoint with trailing slash without double slash path", func(t *testing.T) {
+			t.Parallel()
+
+			routerWithSlash, err := newHTTPBlockRouter(endpoint+"/", peerId, client)
+			require.NoError(t, err)
+
+			it, err := routerWithSlash.FindProviders(ctx, testCid, 10)
+			require.NoError(t, err)
+
+			results, err := iter.ReadAllResults(it)
+			require.NoError(t, err)
+			require.Len(t, results, 1)
+		})
+
 	})
 }
 
